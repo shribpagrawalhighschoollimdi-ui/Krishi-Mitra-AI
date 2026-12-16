@@ -9,11 +9,18 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    env:
+      BACKEND_URL: ${{ vars.BACKEND_URL }}
+      APP_TOKEN: ${{ secrets.APP_TOKEN }}
     steps:
       - uses: actions/checkout@v4
 
-      - name: Unzip project
-        run: unzip -q KrushiMitraAI-Stage2.zip
+      - name: Unzip newest project ZIP
+        run: |
+          ZIP=$(ls KrushiMitraAI-Stage*.zip | sort -V | tail -1)
+          echo "Using $ZIP"
+          rm -rf KrushiMitraAI
+          unzip -q "$ZIP"
 
       - uses: actions/setup-java@v4
         with:
