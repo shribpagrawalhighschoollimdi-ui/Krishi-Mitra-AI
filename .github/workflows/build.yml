@@ -14,10 +14,13 @@ jobs:
       APP_TOKEN: ${{ secrets.APP_TOKEN }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Unzip newest project ZIP
         run: |
-          ZIP=$(ls KrushiMitraAI-Stage*.zip | sort -V | tail -1)
+          ZIP=$(git log --name-only --diff-filter=AM --pretty=format: -- 'KrushiMitraAI-Stage*.zip' | grep -m1 '\.zip$' || true)
+          if [ -z "$ZIP" ] || [ ! -f "$ZIP" ]; then ZIP=$(ls KrushiMitraAI-Stage*.zip | sort -V | tail -1); fi
           echo "Using $ZIP"
           rm -rf KrushiMitraAI
           unzip -q "$ZIP"
@@ -44,3 +47,4 @@ jobs:
           name: KrushiMitraAI-debug-apk
           path: KrushiMitraAI/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+          
